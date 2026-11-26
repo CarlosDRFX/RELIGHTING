@@ -1,0 +1,91 @@
+set cut_paste_input [stack 0]
+version 15.1 v2
+push $cut_paste_input
+Group {
+ name RELIGHT_3D
+ selected true
+ xpos -60
+ ypos -241
+ addUserKnob {20 RELIGHT_3D}
+ addUserKnob {41 "Local GPU: " T BlinkScript6.gpuName}
+ addUserKnob {41 "Use GPU if Available" T BlinkScript6.useGPUIfAvailable}
+ addUserKnob {26 ""}
+ addUserKnob {20 begin l inputs n 1}
+ addUserKnob {41 source T BlinkScript6.RELIGHT_3D_source}
+ addUserKnob {41 depth T BlinkScript6.RELIGHT_3D_depth}
+ addUserKnob {41 normals T BlinkScript6.RELIGHT_3D_normals}
+ addUserKnob {26 ""}
+ addUserKnob {41 "Light X" T "BlinkScript6.RELIGHT_3D_Light X"}
+ addUserKnob {41 "Light Y" T "BlinkScript6.RELIGHT_3D_Light Y"}
+ addUserKnob {41 "Light Z" T "BlinkScript6.RELIGHT_3D_Light Z"}
+ addUserKnob {41 "Depth Scale" T "BlinkScript6.RELIGHT_3D_Depth Scale"}
+ addUserKnob {41 "Depth Offset" T "BlinkScript6.RELIGHT_3D_Depth Offset"}
+ addUserKnob {41 "Depth Near" T "BlinkScript6.RELIGHT_3D_Depth Near"}
+ addUserKnob {41 "Depth Far" T "BlinkScript6.RELIGHT_3D_Depth Far"}
+ addUserKnob {41 "Invert Depth" T "BlinkScript6.RELIGHT_3D_Invert Depth"}
+ addUserKnob {41 "Normal Strength" T "BlinkScript6.RELIGHT_3D_Normal Strength"}
+ addUserKnob {41 "Flip X" T "BlinkScript6.RELIGHT_3D_Flip X"}
+ addUserKnob {41 "Flip Y" T "BlinkScript6.RELIGHT_3D_Flip Y"}
+ addUserKnob {41 "Flip Z" T "BlinkScript6.RELIGHT_3D_Flip Z"}
+ addUserKnob {41 "Light Intensity" T "BlinkScript6.RELIGHT_3D_Light Intensity"}
+ addUserKnob {41 "Light Red" T "BlinkScript6.RELIGHT_3D_Light Red"}
+ addUserKnob {41 "Light Green" T "BlinkScript6.RELIGHT_3D_Light Green"}
+ addUserKnob {41 "Light Blue" T "BlinkScript6.RELIGHT_3D_Light Blue"}
+ addUserKnob {41 Falloff T BlinkScript6.RELIGHT_3D_Falloff}
+ addUserKnob {41 Ambient T BlinkScript6.RELIGHT_3D_Ambient}
+ addUserKnob {41 Diffuse T BlinkScript6.RELIGHT_3D_Diffuse}
+ addUserKnob {41 "Relight Mix" T "BlinkScript6.RELIGHT_3D_Relight Mix"}
+ addUserKnob {26 ""}
+ addUserKnob {41 output T BlinkScript6.outputChannels}
+}
+ Input {
+  inputs 0
+  name normals
+  xpos 76
+  ypos 5
+  number 2
+ }
+ Input {
+  inputs 0
+  name depth
+  xpos 76
+  ypos 5
+  number 1
+ }
+ Input {
+  inputs 0
+  name source
+  xpos 76
+  ypos 5
+ }
+ BlinkScript {
+  inputs 3
+  recompileCount 1
+  ProgramGroup 1
+  KernelDescription "3 \"RELIGHT_3D\" iterate pixelWise 30909685a50ce74f6d77e813ddebc2d69c9f81109d5a4d2323b8927d0d5d693f 4 \"source\" Read Point \"depth\" Read Point \"normals\" Read Point \"dst\" Write Point 20 \"Light X\" Float 1 AAAAAA== \"Light Y\" Float 1 AAAAAA== \"Light Z\" Float 1 AACAvw== \"Depth Scale\" Float 1 AAAAQA== \"Depth Offset\" Float 1 AAAAAA== \"Depth Near\" Float 1 AAAAAA== \"Depth Far\" Float 1 AACAPw== \"Invert Depth\" Int 1 AAAAAA== \"Normal Strength\" Float 1 AACAPw== \"Flip X\" Int 1 AAAAAA== \"Flip Y\" Int 1 AAAAAA== \"Flip Z\" Int 1 AAAAAA== \"Light Intensity\" Float 1 AACAPw== \"Light Red\" Float 1 AACAPw== \"Light Green\" Float 1 AACAPw== \"Light Blue\" Float 1 AACAPw== \"Falloff\" Float 1 AACAPw== \"Ambient\" Float 1 mpkZPg== \"Diffuse\" Float 1 AACAPw== \"Relight Mix\" Float 1 AACAPw== 20 \"lightX\" 1 1 Default \"lightY\" 1 1 Default \"lightZ\" 1 1 Default \"depthScale\" 1 1 Default \"depthOffset\" 1 1 Default \"depthNear\" 1 1 Default \"depthFar\" 1 1 Default \"depthInvert\" 1 1 Default \"normalStrength\" 1 1 Default \"flipX\" 1 1 Default \"flipY\" 1 1 Default \"flipZ\" 1 1 Default \"lightIntensity\" 1 1 Default \"lightR\" 1 1 Default \"lightG\" 1 1 Default \"lightB\" 1 1 Default \"falloff\" 1 1 Default \"ambient\" 1 1 Default \"diffuseAmount\" 1 1 Default \"relightMix\" 1 1 Default 0"
+  kernelSource "\nkernel RELIGHT_3D : ImageComputationKernel<ePixelWise>\n\{\n    // IMAGE INPUTS\n    Image<eRead, eAccessPoint, eEdgeClamped> source;\n    Image<eRead, eAccessPoint, eEdgeClamped> depth;\n    Image<eRead, eAccessPoint, eEdgeClamped> normals;\n\n    Image<eWrite, eAccessPoint> dst;\n\n    // PARAMETERS\n    param:\n\n        float lightX;\n        float lightY;\n        float lightZ;\n\n        float depthScale;\n        float depthOffset;\n        float depthNear;\n        float depthFar;\n        int depthInvert;\n\n        float normalStrength;\n        int flipX;\n        int flipY;\n        int flipZ;\n\n        float lightIntensity;\n        float lightR;\n        float lightG;\n        float lightB;\n\n        float falloff;\n        float ambient;\n        float diffuseAmount;\n        float relightMix;\n\n    // USER CONTROLS\n    void define()\n    \{\n        defineParam(lightX, \"Light X\", 0.0f);\n        defineParam(lightY, \"Light Y\", 0.0f);\n        defineParam(lightZ, \"Light Z\", -1.0f);\n\n        defineParam(depthScale, \"Depth Scale\", 2.0f);\n        defineParam(depthOffset, \"Depth Offset\", 0.0f);\n        defineParam(depthNear, \"Depth Near\", 0.0f);\n        defineParam(depthFar, \"Depth Far\", 1.0f);\n        defineParam(depthInvert, \"Invert Depth\", 0);\n\n        defineParam(normalStrength, \"Normal Strength\", 1.0f);\n        defineParam(flipX, \"Flip X\", 0);\n        defineParam(flipY, \"Flip Y\", 0);\n        defineParam(flipZ, \"Flip Z\", 0);\n\n        defineParam(lightIntensity, \"Light Intensity\", 1.0f);\n        defineParam(lightR, \"Light Red\", 1.0f);\n        defineParam(lightG, \"Light Green\", 1.0f);\n        defineParam(lightB, \"Light Blue\", 1.0f);\n\n        defineParam(falloff, \"Falloff\", 1.0f);\n        defineParam(ambient, \"Ambient\", 0.15f);\n        defineParam(diffuseAmount, \"Diffuse\", 1.0f);\n        defineParam(relightMix, \"Relight Mix\", 1.0f);\n    \}\n\n    // MAIN PROCESS\n    void process(int2 pos)\n    \{\n        // 1. SOURCE\n        float4 src = source();\n\n        // 2. DEPTH\n        float d = depth().x;\n\n        if (depthInvert != 0)\n        \{\n            d = 1.0f - d;\n        \}\n\n        d = clamp(d, 0.0f, 1.0f);\n\n        float depthRange = max(\n            depthFar - depthNear,\n            0.0001f\n        );\n\n        float z = (d - depthNear) / depthRange;\n\n        z = z * depthScale + depthOffset;\n\n        // 3. IMAGE COORDINATES\n        float width = max(\n            (float)(source.bounds.x2 - source.bounds.x1),\n            1.0f\n        );\n\n        float height = max(\n            (float)(source.bounds.y2 - source.bounds.y1),\n            1.0f\n        );\n\n        float2 uv = float2(\n            ((float)(pos.x - source.bounds.x1)) / width,\n            ((float)(pos.y - source.bounds.y1)) / height\n        );\n\n        // 4. RECONSTRUCT 3D POSITION\n        float3 P = float3(\n            uv.x - 0.5f,\n            uv.y - 0.5f,\n            z\n        );\n\n        // 5. NORMAL DECODING\n        float4 n = normals();\n\n        float3 N = float3(\n            n.x * 2.0f - 1.0f,\n            n.y * 2.0f - 1.0f,\n            n.z * 2.0f - 1.0f\n        );\n\n        if (flipX != 0)\n            N.x = -N.x;\n\n        if (flipY != 0)\n            N.y = -N.y;\n\n        if (flipZ != 0)\n            N.z = -N.z;\n\n        // 6. NORMAL STRENGTH\n        float ns = clamp(normalStrength, 0.0f, 2.0f);\n\n        N = float3(\n            N.x * ns,\n            N.y * ns,\n            N.z * ns + (1.0f - ns)\n        );\n\n        float nLen = sqrt(\n            N.x * N.x +\n            N.y * N.y +\n            N.z * N.z\n        );\n\n        N = N / max(nLen, 0.0001f);\n\n        // 7. LIGHT POSITION\n        float3 lightPos = float3(\n            lightX,\n            lightY,\n            lightZ\n        );\n\n        // 8. LIGHT DIRECTION\n        float3 L = lightPos - P;\n\n        float distanceToLight = sqrt(\n            L.x * L.x +\n            L.y * L.y +\n            L.z * L.z\n        );\n\n        L = L / max(distanceToLight, 0.0001f);\n\n        // 9. LAMBERT DIFFUSE\n        float diffuse = max(\n            N.x * L.x +\n            N.y * L.y +\n            N.z * L.z,\n            0.0f\n        );\n\n        // 10. DISTANCE FALLOFF\n        float attenuation = 1.0f / (\n            1.0f +\n            max(falloff, 0.0f) *\n            distanceToLight *\n            distanceToLight\n        );\n\n        // 11. LIGHTING\n        float illumination = ambient +\n            diffuse *\n            diffuseAmount *\n            lightIntensity *\n            attenuation;\n\n        // 12. LIGHT COLOR\n        float3 lightColor = float3(\n            lightR,\n            lightG,\n            lightB\n        );\n\n        float3 lit = float3(\n            src.x * illumination * lightColor.x,\n            src.y * illumination * lightColor.y,\n            src.z * illumination * lightColor.z\n        );\n\n        // 13. ORIGINAL / RELIT MIX\n        float m = clamp(relightMix, 0.0f, 1.0f);\n\n        float3 result = float3(\n            src.x * (1.0f - m) + lit.x * m,\n            src.y * (1.0f - m) + lit.y * m,\n            src.z * (1.0f - m) + lit.z * m\n        );\n\n        // 14. OUTPUT\n        dst() = float4(\n            result.x,\n            result.y,\n            result.z,\n            src.w\n        );\n    \}\n\};\n\n"
+  rebuild ""
+  "RELIGHT_3D_Light X" 0.1
+  "RELIGHT_3D_Light Y" 0.3
+  "RELIGHT_3D_Light Z" 1.84
+  "RELIGHT_3D_Depth Offset" 0.02
+  "RELIGHT_3D_Depth Near" 0.055
+  "RELIGHT_3D_Depth Far" 0.97
+  "RELIGHT_3D_Normal Strength" 1.045
+  "RELIGHT_3D_Light Intensity" 3
+  "RELIGHT_3D_Light Red" 1.07
+  "RELIGHT_3D_Light Green" 1.065
+  "RELIGHT_3D_Light Blue" 0.69
+  RELIGHT_3D_Ambient 0.145
+  RELIGHT_3D_Diffuse 1.055
+  rebuild_finalise ""
+  name BlinkScript6
+  xpos 76
+  ypos 45
+ }
+ Output {
+  name Output1
+  xpos 76
+  ypos 145
+ }
+end_group
